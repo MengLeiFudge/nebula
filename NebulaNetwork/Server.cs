@@ -53,6 +53,7 @@ public class Server : IServer
 
     private float gameResearchHashUpdateTimer;
     private NgrokManager ngrokManager;
+    private SelfHostedRelay relay;
 
     private WebSocketServer socket;
     private float warningUpdateTimer;
@@ -70,11 +71,12 @@ public class Server : IServer
 
     public ushort Port { get; set; }
 
-    public string NgrokAddress => ngrokManager.NgrokAddress;
-    public bool NgrokActive => ngrokManager.IsNgrokActive();
-    public bool NgrokEnabled => ngrokManager.NgrokEnabled;
-    public string NgrokLastErrorCode => ngrokManager.NgrokLastErrorCode;
-    public string NgrokLastErrorCodeDesc => ngrokManager.NgrokLastErrorCodeDesc;
+    public (string Address, string Status) RelayInfo => relay?.Info ?? default;
+    public string NgrokAddress => ngrokManager?.NgrokAddress;
+    public bool NgrokActive => ngrokManager?.IsNgrokActive() ?? false;
+    public bool NgrokEnabled => ngrokManager?.NgrokEnabled ?? false;
+    public string NgrokLastErrorCode => ngrokManager?.NgrokLastErrorCode;
+    public string NgrokLastErrorCodeDesc => ngrokManager?.NgrokLastErrorCodeDesc;
     public event EventHandler<INebulaConnection> Connected;
     public event EventHandler<INebulaConnection> Disconnected;
 
@@ -193,7 +195,8 @@ public class Server : IServer
         PacketProcessor.SimulateLatency = true;
 #endif
 
-        if (Config.Options.EnableUPnpOrPmpSupport)
+        var useRelay = Config.Options.EnableSelfHostedRelay;
+        if (!useRelay && Config.Options.EnableUPnpOrPmpSupport)
         {
             Task.Run(async () =>
             {
@@ -215,7 +218,10 @@ public class Server : IServer
             });
         }
 
-        ngrokManager = new NgrokManager(Port);
+        if (!useRelay)
+        {
+            ngrokManager = new NgrokManager(Port);
+        }
 
         socket = new WebSocketServer(IPAddress.IPv6Any, Port)
         {
@@ -266,35 +272,15 @@ public class Server : IServer
                 !string.IsNullOrWhiteSpace(Config.Options.Nickname) ? Config.Options.Nickname : GameMain.data.account.userName),
             loadSaveFile);
 
-        Task.Run(async () =>
+        if (useRelay)
         {
-            if (ngrokManager.NgrokEnabled)
-            {
-                try
-                {
-                    // Wait up to 15s for ngrok to start, then get the address
-                    var ip = await ngrokManager.GetNgrokAddressAsync();
-                    DiscordManager.UpdateRichPresence(ip, updateTimestamp: true);
-                    if (Multiplayer.IsDedicated)
-                    {
-                        Log.Info($">> Ngrok address: {ip}");
-                    }
-                    return;
-                }
-                catch (Exception e)
-                {
-                    Log.Warn(e);
-                }
-            }
-            else
-            {
-                DiscordManager.UpdateRichPresence(
-                    $"{(Config.Options.IPConfiguration != IPUtils.IPConfiguration.IPv6 ? await IPUtils.GetWANv4Address() : string.Empty)};" +
-                    $"{(Config.Options.IPConfiguration != IPUtils.IPConfiguration.IPv4 ? await IPUtils.GetWANv6Address() : string.Empty)};" +
-                    $"{Port}",
-                    updateTimestamp: true);
-            }
-        });
+            relay = new SelfHostedRelay();
+            relay.Start(Port);
+        }
+        else
+        {
+            _ = Task.Run(UpdateDiscordPresenceAsync);
+        }
 
         try
         {
@@ -307,8 +293,37 @@ public class Server : IServer
         }
     }
 
+    private async Task UpdateDiscordPresenceAsync()
+    {
+        if (ngrokManager.NgrokEnabled)
+        {
+            try
+            {
+                var address = await ngrokManager.GetNgrokAddressAsync();
+                DiscordManager.UpdateRichPresence(address, updateTimestamp: true);
+                if (Multiplayer.IsDedicated)
+                {
+                    Log.Info($">> Ngrok address: {address}");
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn(e);
+            }
+            return;
+        }
+
+        DiscordManager.UpdateRichPresence(
+            $"{(Config.Options.IPConfiguration != IPUtils.IPConfiguration.IPv6 ? await IPUtils.GetWANv4Address() : string.Empty)};" +
+            $"{(Config.Options.IPConfiguration != IPUtils.IPConfiguration.IPv4 ? await IPUtils.GetWANv6Address() : string.Empty)};" +
+            $"{Port}",
+            updateTimestamp: true);
+    }
+
     public void Stop()
     {
+        relay?.Dispose();
+        relay = null;
         socket?.Stop();
 
         ngrokManager?.StopNgrok();

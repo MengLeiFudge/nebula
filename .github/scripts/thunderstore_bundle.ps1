@@ -13,6 +13,10 @@ if (-not (Test-Path -LiteralPath $apiFolder -PathType Container)) {
     throw "$apiFolder does not exist"
 }
 
+& (Join-Path $PSScriptRoot 'install-frpc.ps1') -Destination (Join-Path $nebulaFolder 'frp')
+$deployFolder = New-Item -ItemType Directory -Path (Join-Path $nebulaFolder 'deploy') -Force
+Copy-Item -LiteralPath 'deploy\frp' -Destination $deployFolder.FullName -Recurse -Force
+
 $pluginInfo = Get-Content -Raw 'NebulaPatcher\PluginInfo.cs'
 $pluginName = [regex]::Match($pluginInfo, 'PLUGIN_NAME = "(.*)";').Groups[1].Value
 $pluginVersion = (Get-Content -Raw 'version.json' | ConvertFrom-Json).version

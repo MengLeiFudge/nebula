@@ -31,6 +31,11 @@ Please do keep in mind that this mod is still in development to keep up with gam
 The chat window can opened/closed using `Alt + Backtick` (configurable in Settings - Multiplayer - Chat). Also in settings is an option to disable the chat window from automatically opening when a message is received.  
 Type `/help` to view all commands, or view [Chat Commands](https://github.com/NebulaModTeam/nebula/wiki/Chat-Commands) wiki page for more info.  
 
+### Self-hosted relay
+
+A host can open a room from a private network through a public server running frp. See the [relay setup guide](deploy/frp/README.md) for the server and in-game settings.
+
+
 ### Dedicated Server
 
 The mod supports running the server in non-GPU environment. Check [the wiki page](https://github.com/NebulaModTeam/nebula/wiki/Setup-Headless-Server) to learn how to setup and the command-line arguments.  

@@ -1,0 +1,7 @@
+bindPort = 7000
+auth.method = "token"
+auth.token = "REPLACE_WITH_OPENSSL_RAND_HEX_32"
+transport.tls.force = true
+transport.tls.certFile = "/etc/nebula-relay/relay-ca.pem"
+transport.tls.keyFile = "/etc/nebula-relay/relay.key"
+allowPorts = [{ single = 8469 }]

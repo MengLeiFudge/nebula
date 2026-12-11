@@ -60,6 +60,33 @@ public class MultiplayerOptions : ICloneable
     [Description("Available Regions: us, eu, au, ap, sa, jp, in")]
     public string NgrokRegion { get; set; } = string.Empty;
 
+    [DisplayName("Enable Self-Hosted Relay")]
+    [Category("Network")]
+    [Description("Publish hosted games through your own frp server. The relay takes priority over Ngrok and automatic port mapping.")]
+    public bool EnableSelfHostedRelay { get; set; }
+
+    [DisplayName("Relay Server")]
+    [Category("Network")]
+    [Description("The public IPv4 address or DNS name of the frp server.")]
+    public string RelayServer { get; set; } = string.Empty;
+
+    [DisplayName("Relay Control Port")]
+    [Category("Network")]
+    [UIRange(1, ushort.MaxValue)]
+    public ushort RelayControlPort { get; set; } = 7000;
+
+    [DisplayName("Relay Game Port")]
+    [Category("Network")]
+    [Description("The public port players use to join through the relay.")]
+    [UIRange(1, ushort.MaxValue)]
+    public ushort RelayGamePort { get; set; } = 8469;
+
+    [DisplayName("Relay Token")]
+    [Category("Network")]
+    [Description("The token configured on your frp server.")]
+    [UIContentType(InputField.ContentType.Password)]
+    public string RelayToken { get; set; } = string.Empty;
+
     [DisplayName("Remember Last IP")]
     [Category("Network")]
     public bool RememberLastIP { get; set; } = true;
