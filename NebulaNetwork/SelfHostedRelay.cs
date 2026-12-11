@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -17,56 +18,47 @@ namespace NebulaNetwork;
 
 internal sealed class SelfHostedRelay : IDisposable
 {
-    private const string READY = "Relay ready";
-    private const string CONNECTING = "Connecting to the relay";
-    private const string EXITED = "The relay client exited. Check the relay setup and reopen the room";
     private const string PROXY_NAME = "nebula";
     private const string TOKEN_ENVIRONMENT_VARIABLE = "NEBULA_RELAY_TOKEN";
-    private readonly string server = Config.Options.RelayServer.Trim();
+    private readonly string relayAddress = Config.Options.RelayServer.Trim();
     private readonly ushort controlPort = Config.Options.RelayControlPort;
-    private readonly ushort gamePort = Config.Options.RelayGamePort;
+    private readonly ushort defaultGamePort = Config.Options.RelayGamePort;
     private readonly string token = Config.Options.RelayToken.Trim();
     private readonly string frpDirectory = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "frp");
-    private volatile string status = CONNECTING;
-    private volatile bool exited;
     private Process process;
     private string configPath;
 
-    public (string Address, string Status) Info
-    {
-        get
-        {
-            var currentStatus = exited ? EXITED : status;
-            return (currentStatus == READY ? $"{server}:{gamePort}" : null, currentStatus);
-        }
-    }
-
     public void Start(ushort localPort)
     {
-        if (Uri.CheckHostName(server) is not (UriHostNameType.Dns or UriHostNameType.IPv4) ||
-            controlPort == 0 || gamePort == 0 || controlPort == gamePort)
+        if (!TryReadAddress(out var server, out var gamePort))
         {
-            status = "Check the relay host and use different control and game ports";
+            Log.Warn("Enter an IPv4 address or DNS name with an optional game port in Relay Address.");
+            return;
+        }
+
+        if (controlPort == 0 || controlPort == gamePort)
+        {
+            Log.Warn("Set RelayControlPort to a valid port that differs from the relay game port.");
             return;
         }
 
         if (!Regex.IsMatch(token, @"\A[A-Za-z0-9_-]{32,}\z"))
         {
-            status = "Enter a relay token of at least 32 letters, digits, dashes, or underscores";
+            Log.Warn("Set RelayToken in BepInEx/config/nebula.cfg to the token from your relay server.");
             return;
         }
 
         var executable = Path.Combine(frpDirectory, "frpc.exe");
         if (!File.Exists(executable) || !File.Exists(Path.Combine(frpDirectory, "relay-ca.pem")))
         {
-            status = "Install frpc.exe and relay-ca.pem in Nebula's frp folder";
+            Log.Warn("Install frpc.exe and relay-ca.pem in Nebula's frp folder.");
             return;
         }
 
         try
         {
             configPath = Path.Combine(Path.GetTempPath(), $"nebula-relay-{Guid.NewGuid():N}.json");
-            File.WriteAllText(configPath, CreateConfig(localPort));
+            File.WriteAllText(configPath, CreateConfig(server, gamePort, localPort));
 
             var startInfo = new ProcessStartInfo(executable, $"-c \"{configPath}\"")
             {
@@ -96,12 +88,29 @@ internal sealed class SelfHostedRelay : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException)
         {
             Dispose();
-            status = "Could not start the relay client. Check the Nebula log";
             Log.Warn($"Could not start the relay client ({e.GetType().Name}).");
         }
     }
 
-    private string CreateConfig(ushort localPort)
+    private bool TryReadAddress(out string server, out ushort gamePort)
+    {
+        var parts = relayAddress.Split(':');
+        server = parts[0];
+        gamePort = defaultGamePort;
+        if (Uri.CheckHostName(server) is not (UriHostNameType.Dns or UriHostNameType.IPv4) || parts.Length > 2)
+        {
+            return false;
+        }
+
+        if (parts.Length == 2 && !ushort.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out gamePort))
+        {
+            return false;
+        }
+
+        return gamePort != 0;
+    }
+
+    private string CreateConfig(string server, ushort gamePort, ushort localPort)
     {
         return MiniJson.Serialize(new Dictionary<string, object>
         {
@@ -135,34 +144,15 @@ internal sealed class SelfHostedRelay : IDisposable
 
     private void OnOutput(object sender, DataReceivedEventArgs e)
     {
-        var line = e.Data;
-        if (line == null)
+        if (!string.IsNullOrEmpty(e.Data))
         {
-            return;
-        }
-
-        if (line.Contains($"[{PROXY_NAME}] start proxy success"))
-        {
-            status = READY;
-        }
-        else if (line.Contains($"[{PROXY_NAME}] start error"))
-        {
-            status = "The relay rejected the game port. Check the server port allocation";
-        }
-        else if (line.Contains("try to connect to server") || line.Contains("heartbeat timeout"))
-        {
-            status = CONNECTING;
-        }
-        else if (line.Contains("login to the server failed") || line.Contains("connect to server error"))
-        {
-            status = "Relay connection failed. Check the address, server certificate, and token";
-            Log.Debug(line.Replace(token, "[redacted]"));
+            Log.Debug(e.Data.Replace(token, "[redacted]"));
         }
     }
 
     private void OnExit(object sender, EventArgs e)
     {
-        exited = true;
+        Log.Warn("The relay client exited. Check the relay setup and reopen the room.");
     }
 
     public void Dispose()

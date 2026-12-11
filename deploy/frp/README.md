@@ -28,7 +28,7 @@ openssl rand -hex 32
 sudoedit /etc/nebula-relay/frps.toml
 ```
 
-Set `auth.token` to the generated value. Allow inbound TCP `7000` and `8469` in the server firewall and cloud security group. TCP `7000` is for the host's relay connection and TCP `8469` is for players. If you choose different ports, update `bindPort`, `allowPorts`, and the host's in-game settings to match.
+Set `auth.token` to the generated value. Allow inbound TCP `7000` and `8469` in the server firewall and cloud security group. TCP `7000` is for the host's relay connection and TCP `8469` is for players. If you change `bindPort`, set `RelayControlPort` in the host's `BepInEx/config/nebula.cfg`. If you change `allowPorts`, use the selected game port in the relay address.
 
 ```sh
 sudo install -m 0644 nebula-relay.service /etc/systemd/system/nebula-relay.service
@@ -39,8 +39,8 @@ sudo systemctl status nebula-relay
 
 ## Host and join
 
-1. Copy the public certificate `/etc/nebula-relay/relay-ca.pem` from the server into the host's `frp` directory beside `frpc.exe`. Copy it again each time the server certificate is replaced.
-2. In Nebula's multiplayer network settings, enable **Self-Hosted Relay** and enter the certificate's public IPv4 address or DNS name, the control port `7000`, the game port `8469`, and the token from `frps.toml`.
-3. Host a game and enter `/info` in chat. When the relay is ready, copy the address on the **Self-hosted relay** line. Players enter it in **Join Game** and use the room password if you set one.
+1. On the host, copy the public certificate `/etc/nebula-relay/relay-ca.pem` into the `frp` directory beside `frpc.exe`. Add the value of `auth.token` from `frps.toml` as `RelayToken` under `[Nebula - Settings]` in `BepInEx/config/nebula.cfg` while the game is closed. Copy the certificate again when the server certificate is replaced.
+2. In Nebula's multiplayer network settings, enable **Self-Hosted Relay** and enter the relay server's public address in **Relay Address**. Use `203.0.113.10` for the default game port `8469` or `203.0.113.10:18469` for a custom game port. Match the address in the server certificate and the port allowed by `frps`.
+3. Host a game. Players enter the relay address in **Join Game** and use the room password if you set one.
 
-The relay retries its connection if it drops. Use `/info` to check the current state. On the server, `sudo journalctl -u nebula-relay -n 50` shows connection and port errors.
+For troubleshooting, check the host's Nebula log and `sudo journalctl -u nebula-relay -n 50` on the relay server.

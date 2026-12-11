@@ -65,26 +65,16 @@ public class MultiplayerOptions : ICloneable
     [Description("Publish hosted games through your own frp server. The relay takes priority over Ngrok and automatic port mapping.")]
     public bool EnableSelfHostedRelay { get; set; }
 
-    [DisplayName("Relay Server")]
+    [DisplayName("Relay Address")]
     [Category("Network")]
-    [Description("The public IPv4 address or DNS name of the frp server.")]
+    [Description("The public IPv4 address or DNS name players use to join. Add :port to use a custom game port.")]
     public string RelayServer { get; set; } = string.Empty;
 
-    [DisplayName("Relay Control Port")]
-    [Category("Network")]
-    [UIRange(1, ushort.MaxValue)]
     public ushort RelayControlPort { get; set; } = 7000;
 
-    [DisplayName("Relay Game Port")]
-    [Category("Network")]
-    [Description("The public port players use to join through the relay.")]
-    [UIRange(1, ushort.MaxValue)]
+    // Keep the configured game port as the fallback for addresses saved before they could include a port.
     public ushort RelayGamePort { get; set; } = 8469;
 
-    [DisplayName("Relay Token")]
-    [Category("Network")]
-    [Description("The token configured on your frp server.")]
-    [UIContentType(InputField.ContentType.Password)]
     public string RelayToken { get; set; } = string.Empty;
 
     [DisplayName("Remember Last IP")]

@@ -71,7 +71,6 @@ public class Server : IServer
 
     public ushort Port { get; set; }
 
-    public (string Address, string Status) RelayInfo => relay?.Info ?? default;
     public string NgrokAddress => ngrokManager?.NgrokAddress;
     public bool NgrokActive => ngrokManager?.IsNgrokActive() ?? false;
     public bool NgrokEnabled => ngrokManager?.NgrokEnabled ?? false;

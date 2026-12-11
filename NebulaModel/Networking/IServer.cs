@@ -10,7 +10,6 @@ namespace NebulaModel.Networking;
 public interface IServer : INetworkProvider
 {
     ushort Port { get; set; }
-    (string Address, string Status) RelayInfo { get; }
     string NgrokAddress { get; }
     bool NgrokActive { get; }
     bool NgrokEnabled { get; }

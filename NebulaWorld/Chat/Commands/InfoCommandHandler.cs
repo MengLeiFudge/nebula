@@ -100,13 +100,6 @@ public class InfoCommandHandler : IChatCommandHandler
         }
         sb.Append("\n  ").Append("WANv6 IP address: ".Translate()).Append(wanv6);
 
-        var relay = server.RelayInfo;
-        if (relay.Status != null)
-        {
-            var relayInfo = relay.Address == null ? relay.Status.Translate() : FormatCopyString(relay.Address, true, IPFilter);
-            sb.Append("\n  ").Append("Self-hosted relay:".Translate()).Append(' ').Append(relayInfo);
-        }
-
         if (server.NgrokEnabled)
         {
             if (server.NgrokActive)
