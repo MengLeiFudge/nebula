@@ -2,12 +2,21 @@
 
 An open-source, multiplayer mod for the game [Dyson Sphere Program](https://store.steampowered.com/app/1366540/Dyson_Sphere_Program/).
 
-## Download Prerelease
+## Install the all-in-one package
 
-[![Build - Win x64](https://github.com/NebulaModTeam/nebula/actions/workflows/build-winx64.yml/badge.svg?branch=master)](https://nightly.link/NebulaModTeam/nebula/workflows/build-winx64/master/build-artifacts-Release.zip) 
-Note: This is the bleeding edge build, for the more stable build see below. You can use this one if you want to try out the latest development builds, which may contain bugs and unfinished features.
+Install `xiaoye97-BepInEx-5.4.17`, then extract `nebula-thunderstore.zip` into `BepInEx/plugins/nebula-NebulaMultiplayerMod/`. When upgrading, remove the separate `nebula-NebulaMultiplayerModApi` installation so that BepInEx finds only one copy of `NebulaAPI.dll`.
 
-You will also need some extra steps to get this installed, see 2nd point in ["How can I play this mod?"](#how-can-i-play-this-mod).
+The package includes NebulaAPI and translations for Simplified Chinese, Japanese, Korean, French, German, Spanish and Russian. External translations take priority. If another mod needs multiplayer patches, install DSPModCompat or the legacy [NebulaCompatibilityAssist](https://thunderstore.io/c/dyson-sphere-program/p/starfi5h/NebulaCompatibilityAssist/) as appropriate.
+
+To build the package locally, run these commands in PowerShell from a checkout with submodules initialized.
+
+```powershell
+New-Item .remoteBuild -ItemType File -Force
+dotnet build Nebula.sln -c Release
+.\.github\scripts\thunderstore_bundle.ps1
+```
+
+The script writes `dist/release/nebula-thunderstore.zip` locally. The [self-hosted relay](NebulaRelayServer/README.md) runs separately. To use one, enable **Use Relay Server** when hosting and give players the relay address to enter in **Join Game**.
 
 ## FAQ
 
@@ -15,20 +24,18 @@ You will also need some extra steps to get this installed, see 2nd point in ["Ho
 
 Please join our [Discord Server](https://discord.gg/UHeB2QvgDa) and ask your question in the `support` channel.  
 The mod often becomes incompatible after game updates. A temporary version rollback may be needed.  
-Some mods are not compatible with multiplayer. Check the [NebulaCompatibilityAssist](https://thunderstore.io/c/dyson-sphere-program/p/starfi5h/NebulaCompatibilityAssist/) mod page to learn more.  
 
 ### How can I play this mod?
 
 Please do keep in mind that this mod is still in development to keep up with game changes, it may still contain bugs.
 
-- Stable version of the mod can be downloaded from [Thunderstore](https://dsp.thunderstore.io/package/nebula/NebulaMultiplayerMod/) (Recommended).
-- If you want to install the latest version of the mod, you can install pre-release versions be following the [installation guide](https://github.com/NebulaModTeam/nebula/wiki/Installation#manual-installation).
-- To connect, check [hosting and joining guide](https://github.com/NebulaModTeam/nebula/wiki/Hosting-and-Joining). The mod uses TCP for direct connections, with the default port set to 8469.
+To connect, check [hosting and joining guide](https://github.com/NebulaModTeam/nebula/wiki/Hosting-and-Joining). The mod uses TCP for direct connections, with the default port set to 8469.
 
 
 ### Chat 
 
-The chat window can opened/closed using `Alt + Backtick` (configurable in Settings - Multiplayer - Chat). Also in settings is an option to disable the chat window from automatically opening when a message is received.  
+Press `Alt + Backtick` to toggle chat. For silent chat, open **Settings → Multiplayer → Chat**, disable **Auto Open Chat** and set **Notification duration** to `0`. Messages stay in chat history.
+
 Type `/help` to view all commands, or view [Chat Commands](https://github.com/NebulaModTeam/nebula/wiki/Chat-Commands) wiki page for more info.  
 
 ### Dedicated Server
