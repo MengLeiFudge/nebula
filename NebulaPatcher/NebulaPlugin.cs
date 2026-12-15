@@ -23,6 +23,7 @@ namespace NebulaPatcher;
 
 [BepInPlugin(PluginInfo.PLUGIN_ID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
 [BepInDependency("dsp.common-api.CommonAPI", BepInDependency.DependencyFlags.SoftDependency)]
+[BepInDependency(DspCoreBridgeLoader.DspCoreGuid, BepInDependency.DependencyFlags.SoftDependency)]
 public class NebulaPlugin : BaseUnityPlugin, IMultiplayerMod
 {
     private void Awake()
@@ -46,6 +47,11 @@ public class NebulaPlugin : BaseUnityPlugin, IMultiplayerMod
         {
             Log.Error("Unhandled exception occurred while initializing Nebula:", ex);
         }
+    }
+
+    private void Start()
+    {
+        DspCoreBridgeLoader.TryActivate(Logger);
     }
 
     private void Update()

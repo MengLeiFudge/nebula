@@ -6,7 +6,7 @@ An open-source, multiplayer mod for the game [Dyson Sphere Program](https://stor
 
 Install `xiaoye97-BepInEx-5.4.17`, then extract `nebula-thunderstore.zip` into `BepInEx/plugins/nebula-NebulaMultiplayerMod/`. When upgrading, remove the separate `nebula-NebulaMultiplayerModApi` installation so that BepInEx finds only one copy of `NebulaAPI.dll`.
 
-The package includes NebulaAPI and translations for Simplified Chinese, Japanese, Korean, French, German, Spanish and Russian. External translations take priority. If another mod needs multiplayer patches, install DSPModCompat or the legacy [NebulaCompatibilityAssist](https://thunderstore.io/c/dyson-sphere-program/p/starfi5h/NebulaCompatibilityAssist/) as appropriate.
+The package includes NebulaAPI, seven built-in translations (Simplified Chinese, Japanese, Korean, French, German, Spanish and Russian), runtime mod registration, improved handshake diagnostics, and an optional embedded DSPCore bridge that activates automatically only when `org.dspmodding.dspcore` is installed. External translations take priority. If another mod needs legacy multiplayer patches, install DSPModCompat or the legacy [NebulaCompatibilityAssist](https://thunderstore.io/c/dyson-sphere-program/p/starfi5h/NebulaCompatibilityAssist/) as appropriate.
 
 To build the package locally, run these commands in PowerShell from a checkout with submodules initialized.
 
@@ -16,7 +16,7 @@ dotnet build Nebula.sln -c Release
 .\.github\scripts\thunderstore_bundle.ps1
 ```
 
-The script writes `dist/release/nebula-thunderstore.zip` locally. The [self-hosted relay](NebulaRelayServer/README.md) runs separately. To use one, enable **Use Relay Server** when hosting and give players the relay address to enter in **Join Game**.
+The script writes `dist/release/nebula-thunderstore.zip` locally.
 
 ## FAQ
 
@@ -34,7 +34,7 @@ To connect, check [hosting and joining guide](https://github.com/NebulaModTeam/n
 
 ### Chat 
 
-Press `Alt + Backtick` to toggle chat. For silent chat, open **Settings → Multiplayer → Chat**, disable **Auto Open Chat** and set **Notification duration** to `0`. Messages stay in chat history.
+Press `Alt + Backtick` to toggle chat.
 
 Type `/help` to view all commands, or view [Chat Commands](https://github.com/NebulaModTeam/nebula/wiki/Chat-Commands) wiki page for more info.  
 
