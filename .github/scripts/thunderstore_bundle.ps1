@@ -1,7 +1,3 @@
-param(
-    [string]$DspCoreBridgePath = ''
-)
-
 $ErrorActionPreference = 'Stop'
 
 $releaseFolder = Join-Path 'dist' 'release'
@@ -35,7 +31,7 @@ Set-Content -LiteralPath (Join-Path $releaseFolder 'BODY.md') `
 
 $manifest = [ordered]@{
     name = $pluginName
-    description = 'Multiplayer for Dyson Sphere Program with bundled NebulaAPI, seven built-in translations, and automatic DSPCore soft-multiplayer bridge.'
+    description = 'Multiplayer for Dyson Sphere Program with bundled NebulaAPI and seven built-in translations.'
     version_number = $pluginVersion
     dependencies = @('xiaoye97-BepInEx-5.4.17')
     website_url = 'https://github.com/NebulaModTeam/nebula'
@@ -48,19 +44,6 @@ Copy-Item -LiteralPath 'README.md' -Destination (Join-Path $nebulaFolder 'README
 Copy-Item -LiteralPath 'CHANGELOG.md' -Destination (Join-Path $nebulaFolder 'CHANGELOG.md') -Force
 Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $nebulaFolder 'nebula.LICENSE') -Force
 Copy-Item -Path 'Licenses\*' -Destination $nebulaFolder -Recurse -Force
-
-if ([string]::IsNullOrWhiteSpace($DspCoreBridgePath)) {
-    $candidate = Join-Path (Split-Path -Parent $PWD) 'DSPCore\DSPCore.NebulaAdapter\bin\Release\DSPCore.NebulaAdapter.dll'
-    if (Test-Path -LiteralPath $candidate -PathType Leaf) {
-        $DspCoreBridgePath = $candidate
-    }
-}
-if (-not [string]::IsNullOrWhiteSpace($DspCoreBridgePath) -and (Test-Path -LiteralPath $DspCoreBridgePath -PathType Leaf)) {
-    $bridgesDir = Join-Path $nebulaFolder 'bridges'
-    New-Item -ItemType Directory -Force -Path $bridgesDir | Out-Null
-    Copy-Item -LiteralPath $DspCoreBridgePath -Destination (Join-Path $bridgesDir 'DSPCore.NebulaAdapter.bridge') -Force
-    Write-Host "Bundled embedded DSPCore bridge from $DspCoreBridgePath"
-}
 
 $nebulaArchive = Join-Path $releaseFolder 'nebula-thunderstore.zip'
 Compress-Archive -Path (Join-Path $nebulaFolder '*') -DestinationPath $nebulaArchive -Force

@@ -6,7 +6,7 @@ An open-source, multiplayer mod for the game [Dyson Sphere Program](https://stor
 
 Install `xiaoye97-BepInEx-5.4.17`, then extract `nebula-thunderstore.zip` into `BepInEx/plugins/nebula-NebulaMultiplayerMod/`. When upgrading, remove the separate `nebula-NebulaMultiplayerModApi` installation so that BepInEx finds only one copy of `NebulaAPI.dll`.
 
-The package includes NebulaAPI, seven built-in translations (Simplified Chinese, Japanese, Korean, French, German, Spanish and Russian), runtime mod registration, improved handshake diagnostics, and an optional embedded DSPCore bridge that activates automatically only when `org.dspmodding.dspcore` is installed. External translations take priority. If another mod needs legacy multiplayer patches, install DSPModCompat or the legacy [NebulaCompatibilityAssist](https://thunderstore.io/c/dyson-sphere-program/p/starfi5h/NebulaCompatibilityAssist/) as appropriate.
+The package includes NebulaAPI, seven built-in translations (Simplified Chinese, Japanese, Korean, French, German, Spanish and Russian), runtime mod registration, and improved handshake diagnostics. External translations take priority. If another mod needs legacy multiplayer patches, install DSPModCompat or the legacy [NebulaCompatibilityAssist](https://thunderstore.io/c/dyson-sphere-program/p/starfi5h/NebulaCompatibilityAssist/) as appropriate.
 
 To build the package locally, run these commands in PowerShell from a checkout with submodules initialized.
 
